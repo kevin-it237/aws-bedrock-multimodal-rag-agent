@@ -1,0 +1,255 @@
+openapi: 3.0.3
+info:
+  title: Customer Service API
+  description: |
+    API for handling customer service operations including support tickets,
+    account updates, and service requests. This action group enables the
+    Bedrock Agent to process customer service interactions.
+  version: 1.0.0
+
+paths:
+  /createTicket:
+    post:
+      operationId: createSupportTicket
+      summary: Create a new support ticket
+      description: |
+        Creates a support ticket for customer issues or inquiries.
+        Use this when a customer reports a problem, has a complaint,
+        or needs assistance that requires follow-up.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_id
+                - subject
+                - description
+              properties:
+                customer_id:
+                  type: string
+                  description: The customer's unique identifier
+                subject:
+                  type: string
+                  description: Brief summary of the issue
+                description:
+                  type: string
+                  description: Detailed description of the problem or request
+                priority:
+                  type: string
+                  description: Ticket priority level
+                  enum:
+                    - low
+                    - medium
+                    - high
+                    - critical
+                  default: medium
+      responses:
+        '200':
+          description: Support ticket created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  ticket_id:
+                    type: string
+                  message:
+                    type: string
+                  status:
+                    type: string
+                  priority:
+                    type: string
+                  estimated_response:
+                    type: string
+
+  /getTicketStatus:
+    get:
+      operationId: getTicketStatus
+      summary: Check support ticket status
+      description: |
+        Retrieves the current status of an existing support ticket.
+        Use this when a customer asks about the status of their
+        previously submitted ticket.
+      parameters:
+        - name: ticket_id
+          in: query
+          description: The support ticket ID (e.g., TKT-20240115120000-CUST)
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ticket status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  ticket_id:
+                    type: string
+                  subject:
+                    type: string
+                  status:
+                    type: string
+                  priority:
+                    type: string
+                  created_at:
+                    type: string
+                  last_updated:
+                    type: string
+
+  /updateCustomerInfo:
+    put:
+      operationId: updateCustomerInformation
+      summary: Update customer profile information
+      description: |
+        Updates a customer's profile information such as name, email,
+        phone, or address. Use this when a customer wants to update
+        their contact details or personal information.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_id
+              properties:
+                customer_id:
+                  type: string
+                  description: The customer's unique identifier
+                name:
+                  type: string
+                  description: Updated full name
+                email:
+                  type: string
+                  format: email
+                  description: Updated email address
+                phone:
+                  type: string
+                  description: Updated phone number
+                address:
+                  type: string
+                  description: Updated mailing address
+      responses:
+        '200':
+          description: Customer information updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  customer_id:
+                    type: string
+                  message:
+                    type: string
+                  updated_fields:
+                    type: array
+                    items:
+                      type: string
+
+  /getProductInfo:
+    get:
+      operationId: getProductInformation
+      summary: Get product or service details
+      description: |
+        Retrieves detailed information about a product or service.
+        Use this when a customer asks about product features, pricing,
+        or availability.
+      parameters:
+        - name: product_id
+          in: query
+          description: The product or service identifier
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product information retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  product_id:
+                    type: string
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  price:
+                    type: number
+                  currency:
+                    type: string
+                  features:
+                    type: array
+                    items:
+                      type: string
+                  availability:
+                    type: string
+
+  /submitServiceRequest:
+    post:
+      operationId: submitServiceRequest
+      summary: Submit a service request
+      description: |
+        Processes various types of customer service requests such as
+        account upgrades, billing inquiries, technical support,
+        feature requests, or cancellations.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_id
+                - request_type
+              properties:
+                customer_id:
+                  type: string
+                  description: The customer's unique identifier
+                request_type:
+                  type: string
+                  description: Type of service request
+                  enum:
+                    - account_upgrade
+                    - account_downgrade
+                    - feature_request
+                    - billing_inquiry
+                    - technical_support
+                    - cancellation
+                    - general_inquiry
+                details:
+                  type: string
+                  description: Additional details about the request
+      responses:
+        '200':
+          description: Service request submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  request_id:
+                    type: string
+                  request_type:
+                    type: string
+                  status:
+                    type: string
+                  expected_response:
+                    type: string
+                  message:
+                    type: string

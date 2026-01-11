@@ -1,0 +1,202 @@
+openapi: 3.0.3
+info:
+  title: Account Lookup API
+  description: |
+    API for retrieving customer account information, balances, and transaction history.
+    This action group enables the Bedrock Agent to query customer financial data.
+  version: 1.0.0
+
+paths:
+  /getBalance:
+    get:
+      operationId: getAccountBalance
+      summary: Get customer account balance
+      description: |
+        Retrieves the current account balance for a customer.
+        Use this when a user asks about their balance, available funds, or account status.
+      parameters:
+        - name: customer_id
+          in: query
+          description: The unique identifier for the customer (e.g., CUST-001)
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved account balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  customer_id:
+                    type: string
+                  customer_name:
+                    type: string
+                  account_type:
+                    type: string
+                  current_balance:
+                    type: number
+                  currency:
+                    type: string
+                  last_updated:
+                    type: string
+
+  /getTransactions:
+    get:
+      operationId: getTransactionHistory
+      summary: Get recent transaction history
+      description: |
+        Retrieves recent transactions for a customer account.
+        Use this when a user asks about their recent purchases, payments,
+        transaction history, or account activity.
+      parameters:
+        - name: customer_id
+          in: query
+          description: The unique identifier for the customer
+          required: true
+          schema:
+            type: string
+        - name: days
+          in: query
+          description: Number of days of history to retrieve (default 30)
+          required: false
+          schema:
+            type: integer
+            default: 30
+        - name: limit
+          in: query
+          description: Maximum number of transactions to return (default 10)
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Successfully retrieved transaction history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  customer_id:
+                    type: string
+                  transaction_count:
+                    type: integer
+                  period_days:
+                    type: integer
+                  transactions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        transaction_id:
+                          type: string
+                        date:
+                          type: string
+                        type:
+                          type: string
+                        amount:
+                          type: number
+                        description:
+                          type: string
+                        status:
+                          type: string
+
+  /getAccountSummary:
+    get:
+      operationId: getAccountSummary
+      summary: Get comprehensive account summary
+      description: |
+        Retrieves a complete account overview including balance, credit information,
+        and recent transaction summary. Use this for general account inquiries
+        or when the user wants an overview of their account.
+      parameters:
+        - name: customer_id
+          in: query
+          description: The unique identifier for the customer
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved account summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  customer_id:
+                    type: string
+                  customer_name:
+                    type: string
+                  email:
+                    type: string
+                  account_type:
+                    type: string
+                  account_status:
+                    type: string
+                  current_balance:
+                    type: number
+                  currency:
+                    type: string
+                  credit_limit:
+                    type: number
+                  available_credit:
+                    type: number
+                  last_30_days:
+                    type: object
+                    properties:
+                      total_credits:
+                        type: number
+                      total_debits:
+                        type: number
+                      net_change:
+                        type: number
+                  recent_transactions:
+                    type: array
+                    items:
+                      type: object
+                  member_since:
+                    type: string
+
+  /lookupByEmail:
+    get:
+      operationId: lookupCustomerByEmail
+      summary: Look up customer by email address
+      description: |
+        Finds a customer account using their email address.
+        Use this when the user provides an email instead of a customer ID,
+        or when verifying account ownership.
+      parameters:
+        - name: email
+          in: query
+          description: The customer's email address
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: Successfully found customer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  customer_id:
+                    type: string
+                  name:
+                    type: string
+                  email:
+                    type: string
+                  account_type:
+                    type: string
